@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hey Stranger – meet someone new on video</title>
+<meta name="description" content="Say hey to someone new. Free random video chat for adults, 18+ only.">
+<meta name="theme-color" content="#1B1030">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FF5C77'/%3E%3Cg transform='translate(32 33) scale(.85) translate(-31 -30)' fill='%23fff' stroke='%23fff' stroke-width='6.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='20' y='28' width='28' height='26' rx='12' stroke='none'/%3E%3Cpath fill='none' d='M25 33L22 14M32 31L32 9M39 32L42 12M45 36L51 20M23 42L11 34'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --night: #1B1030;
+    --panel: #2A1A47;
+    --panel-2: #38245F;
+    --line: #4A3478;
+    --cream: #FFF4E3;
+    --muted: #BBAAD9;
+    --sun: #FFC93C;
+    --coral: #FF5C77;
+    --display: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
+    --body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--night); color: var(--cream); font-family: var(--body); font-size: 17px; line-height: 1.5; min-height: 100vh; display: flex; flex-direction: column; }
+  [hidden] { display: none !important; }
+
+  header { display: flex; align-items: center; gap: 10px; padding: 18px clamp(16px, 4vw, 40px); }
+  header svg { width: 46px; height: 41px; color: var(--sun); flex: none; }
+  .wordmark { font-family: var(--display); font-weight: 700; font-size: 30px; letter-spacing: .2px; line-height: 1; }
+
+  main { flex: 1; width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px) 32px; display: flex; flex-direction: column; }
+
+  /* Landing */
+  .gate { display: grid; grid-template-columns: 1.15fr .85fr; gap: clamp(24px, 5vw, 72px); align-items: center; margin: auto 0; padding: 12px 0 24px; }
+  .gate h1 { font-family: var(--display); font-weight: 700; font-size: clamp(40px, 6.4vw, 72px); line-height: 1.02; margin: 0 0 14px; letter-spacing: -.5px; }
+  .lead { font-size: 20px; color: var(--muted); max-width: 30em; margin: 0 0 24px; }
+  .rules { list-style: none; padding: 0; margin: 0 0 22px; display: grid; gap: 6px; max-width: 30em; }
+  .rules li { padding-left: 22px; position: relative; }
+  .rules li::before { content: ""; position: absolute; left: 0; top: .6em; width: 9px; height: 9px; border-radius: 50%; background: var(--coral); }
+  .agree { display: flex; gap: 12px; align-items: flex-start; margin: 0 0 20px; max-width: 30em; cursor: pointer; }
+  .agree input { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--sun); flex: none; }
+  .hero-art { display: grid; place-items: center; }
+  .hero-disc { width: min(360px, 70vw); aspect-ratio: 1; border-radius: 50%; background: var(--panel); display: grid; place-items: center; border: 2px solid var(--line); }
+  .hero-hand { width: 76%; color: var(--sun); transform-origin: 42% 88%; animation: wave 2.8s ease-in-out infinite; }
+  @keyframes wave {
+    0%, 55%, 100% { transform: rotate(0deg); }
+    8% { transform: rotate(16deg); }
+    18% { transform: rotate(-8deg); }
+    28% { transform: rotate(16deg); }
+    38% { transform: rotate(-4deg); }
+    46% { transform: rotate(10deg); }
+  }
+
+  /* Buttons */
+  .btn { font: inherit; font-family: var(--display); font-weight: 600; font-size: 18px; padding: 13px 26px; border-radius: 999px; border: 2px solid transparent; cursor: pointer; color: var(--cream); background: transparent; transition: transform .12s ease, background .12s ease; }
+  .btn:hover:not(:disabled) { transform: translateY(-1px); }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+  .btn.primary { background: var(--sun); color: var(--night); }
+  .btn.primary:hover:not(:disabled) { background: #FFD65E; }
+  .btn.report { border-color: var(--coral); color: var(--coral); }
+  .btn.report:hover:not(:disabled) { background: rgba(255, 92, 119, .14); }
+  .btn.ghost { border-color: var(--line); color: var(--muted); }
+  .btn.ghost:hover:not(:disabled) { background: var(--panel); }
+  .btn.big { font-size: 20px; padding: 16px 34px; }
+  button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
+
+  /* Chat room */
+  .room { display: grid; grid-template-columns: 1.7fr 1fr; gap: 18px; align-items: start; }
+  .stage { position: relative; }
+  .remote-wrap { position: relative; aspect-ratio: 16 / 10; background: #0F0820; border-radius: 24px; overflow: hidden; border: 2px solid var(--line); }
+  .remote-wrap video { width: 100%; height: 100%; object-fit: cover; display: none; }
+  .remote-wrap.live video { display: block; }
+  .ph { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px; text-align: center; padding: 20px; color: var(--muted); }
+  .ph svg { width: 88px; color: var(--sun); transform-origin: 42% 88%; animation: wave 2.8s ease-in-out infinite; }
+  .remote-wrap.live .ph { display: none; }
+  .pip { position: absolute; right: 14px; bottom: 14px; width: 26%; min-width: 96px; aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden; border: 3px solid var(--night); background: #000; z-index: 2; }
+  .pip video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+  .side { display: grid; gap: 14px; }
+  .status { margin: 0; padding: 10px 16px; border-radius: 999px; background: var(--panel); color: var(--cream); font-weight: 500; }
+  .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .controls .btn { width: 100%; }
+  #nextBtn { grid-column: 1 / -1; }
+  .chat { background: var(--panel); border-radius: 20px; padding: 14px; display: grid; gap: 10px; border: 2px solid var(--line); }
+  #log { height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+  .msg { max-width: 85%; padding: 7px 13px; border-radius: 16px; overflow-wrap: anywhere; font-size: 16px; }
+  .msg.me { align-self: flex-end; background: var(--sun); color: var(--night); border-bottom-right-radius: 5px; }
+  .msg.them { align-self: flex-start; background: var(--panel-2); border-bottom-left-radius: 5px; }
+  .row { display: flex; gap: 8px; }
+  .row input { flex: 1; min-width: 0; padding: 11px 16px; border-radius: 999px; border: 2px solid var(--line); background: var(--night); color: var(--cream); font: inherit; }
+  .row input::placeholder { color: var(--muted); }
+  .row .btn { font-size: 16px; padding: 10px 20px; background: var(--coral); color: var(--night); }
+
+  footer { text-align: center; color: var(--muted); font-size: 14px; padding: 0 16px 20px; }
+
+  @media (max-width: 860px) {
+    .gate { grid-template-columns: 1fr; }
+    .hero-art { order: -1; }
+    .hero-disc { width: min(220px, 55vw); }
+    .room { grid-template-columns: 1fr; }
+    .remote-wrap { aspect-ratio: 4 / 5; }
+    #log { height: 160px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-hand, .ph svg { animation: none; }
+    .btn { transition: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <svg viewBox="0 0 72 64" aria-hidden="true">
+    <g fill="currentColor" stroke="currentColor" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="20" y="28" width="28" height="26" rx="12" stroke="none"/>
+      <path fill="none" d="M25 33L22 14M32 31L32 9M39 32L42 12M45 36L51 20M23 42L11 34"/>
+    </g>
+    <g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M57 12Q63 18 61 26"/><path d="M61 6Q70 15 67 30"/></g>
+  </svg>
+  <span class="wordmark">Hey Stranger</span>
+</header>
+
+<main>
+  <section class="gate" id="gate">
+    <div class="intro">
+      <h1>Say hey to someone new.</h1>
+      <p class="lead">Live video with a random person. One click, no sign-up.</p>
+      <ul class="rules">
+        <li>You must be 18 or older.</li>
+        <li>No nudity, harassment or illegal content.</li>
+        <li>Press Report if someone crosses the line. Repeat offenders get banned.</li>
+      </ul>
+      <label class="agree"><input type="checkbox" id="agree"> <span>I’m 18 or older and I agree to the rules.</span></label>
+      <button class="btn primary big" id="startBtn" disabled>Start chatting</button>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="hero-disc">
+        <svg class="hero-hand" viewBox="0 0 72 64">
+          <g fill="currentColor" stroke="currentColor" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="20" y="28" width="28" height="26" rx="12" stroke="none"/>
+            <path fill="none" d="M25 33L22 14M32 31L32 9M39 32L42 12M45 36L51 20M23 42L11 34"/>
+          </g>
+          <g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M57 12Q63 18 61 26"/><path d="M61 6Q70 15 67 30"/></g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section class="room" id="app" hidden>
+    <div class="stage">
+      <div class="remote-wrap" id="remoteWrap">
+        <video id="remote" autoplay playsinline></video>
+        <div class="ph">
+          <svg viewBox="0 0 72 64" aria-hidden="true">
+            <g fill="currentColor" stroke="currentColor" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="20" y="28" width="28" height="26" rx="12" stroke="none"/>
+              <path fill="none" d="M25 33L22 14M32 31L32 9M39 32L42 12M45 36L51 20M23 42L11 34"/>
+            </g>
+          </svg>
+          <span id="phText">Getting ready...</span>
+        </div>
+      </div>
+      <div class="pip"><video id="local" autoplay playsinline muted></video></div>
+    </div>
+    <aside class="side">
+      <p class="status" id="status" role="status"></p>
+      <div class="controls">
+        <button class="btn primary" id="nextBtn">Next person</button>
+        <button class="btn report" id="reportBtn" disabled>Report</button>
+        <button class="btn ghost" id="stopBtn">Stop</button>
+      </div>
+      <div class="chat">
+        <div id="log" aria-live="polite"></div>
+        <div class="row">
+          <input id="msg" placeholder="Say something nice" maxlength="500" autocomplete="off" aria-label="Message">
+          <button class="btn" id="sendBtn">Send</button>
+        </div>
+      </div>
+    </aside>
+  </section>
+</main>
+<footer>18+ only. Be kind. Report anything that isn’t okay.</footer>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+// Add a TURN server here once you have one. STUN alone fails for roughly 10-20% of users.
+const ICE_CONFIG = {
+  iceServers: [
+    { urls: 'stun:stun.l.google.com:19302' }
+    // { urls: 'turn:YOUR_TURN_HOST:3478', username: 'USER', credential: 'PASS' }
+  ]
+};
+
+const $ = (id) => document.getElementById(id);
+const socket = io({ autoConnect: false });
+let pc = null, localStream = null, inCall = false, chain = Promise.resolve();
+
+$('agree').onchange = () => { $('startBtn').disabled = !$('agree').checked; };
+
+$('startBtn').onclick = async () => {
+  try {
+    localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+  } catch (e) {
+    alert('Camera and microphone access is needed to chat. Allow access in your browser and try again.');
+    return;
+  }
+  $('local').srcObject = localStream;
+  $('gate').hidden = true;
+  $('app').hidden = false;
+  socket.connect();
+  findPartner();
+};
+
+function setStatus(t) { $('status').textContent = t; $('phText').textContent = t; }
+function addLog(text, cls) {
+  const d = document.createElement('div');
+  d.className = 'msg ' + cls;
+  d.textContent = text;
+  $('log').appendChild(d);
+  $('log').scrollTop = $('log').scrollHeight;
+}
+
+function closePC() {
+  if (pc) { pc.onicecandidate = pc.ontrack = pc.onconnectionstatechange = null; pc.close(); pc = null; }
+  $('remote').srcObject = null;
+  $('remoteWrap').classList.remove('live');
+  inCall = false;
+  $('reportBtn').disabled = true;
+}
+
+function findPartner() {
+  closePC();
+  $('log').textContent = '';
+  setStatus('Looking for someone...');
+  socket.emit('find');
+}
+
+function createPC(initiator) {
+  pc = new RTCPeerConnection(ICE_CONFIG);
+  localStream.getTracks().forEach((t) => pc.addTrack(t, localStream));
+  pc.ontrack = (e) => { $('remote').srcObject = e.streams[0]; $('remoteWrap').classList.add('live'); };
+  pc.onicecandidate = (e) => { if (e.candidate) socket.emit('signal', { candidate: e.candidate }); };
+  pc.onconnectionstatechange = () => {
+    if (!pc) return;
+    if (pc.connectionState === 'connected') setStatus('Connected. Say hi!');
+    if (pc.connectionState === 'failed') setStatus('Connection failed. Press Next person.');
+  };
+  if (initiator) {
+    pc.createOffer()
+      .then((o) => pc.setLocalDescription(o))
+      .then(() => socket.emit('signal', { sdp: pc.localDescription }));
+  }
+}
+
+async function handleSignal(data) {
+  if (!pc) return;
+  if (data.sdp) {
+    await pc.setRemoteDescription(data.sdp);
+    if (data.sdp.type === 'offer') {
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
+      socket.emit('signal', { sdp: pc.localDescription });
+    }
+  } else if (data.candidate) {
+    try { await pc.addIceCandidate(data.candidate); } catch (e) { /* ignore stale candidates */ }
+  }
+}
+
+socket.on('waiting', () => setStatus('Looking for someone...'));
+socket.on('matched', ({ initiator }) => {
+  closePC();
+  inCall = true;
+  $('reportBtn').disabled = false;
+  setStatus('Connecting...');
+  createPC(initiator);
+});
+socket.on('signal', (data) => { chain = chain.then(() => handleSignal(data)).catch(console.error); });
+socket.on('partner-left', () => { closePC(); setStatus('Your partner left. Press Next person.'); });
+socket.on('chat', (t) => addLog(t, 'them'));
+socket.on('reported', () => { closePC(); setStatus('Thanks, report sent. Press Next person for a new chat.'); });
+socket.on('banned', () => {
+  closePC();
+  if (localStream) localStream.getTracks().forEach((t) => t.stop());
+  setStatus('You have been temporarily banned after reports from other users.');
+  ['nextBtn', 'reportBtn', 'sendBtn'].forEach((id) => ($(id).disabled = true));
+});
+
+$('nextBtn').onclick = findPartner;
+$('reportBtn').onclick = () => { if (inCall) socket.emit('report'); };
+$('stopBtn').onclick = () => {
+  socket.emit('leave');
+  closePC();
+  setStatus('Stopped. Press Next person to start again.');
+};
+
+function sendMsg() {
+  const t = $('msg').value.trim();
+  if (!t || !inCall) return;
+  socket.emit('chat', t);
+  addLog(t, 'me');
+  $('msg').value = '';
+}
+$('sendBtn').onclick = sendMsg;
+$('msg').onkeydown = (e) => { if (e.key === 'Enter') sendMsg(); };
+</script>
+</body>
+</html>
